@@ -1,0 +1,16 @@
+numpy
+pandas
+scipy
+soundfile
+rapidfuzz
+pyannote.audio>=3.1
+pyannote.metrics
+meeteval
+torch
+torchaudio
+transformers
+silero-vad
+onnxruntime
+sarvamai
+nemo_toolkit[asr]
+yt-dlp
