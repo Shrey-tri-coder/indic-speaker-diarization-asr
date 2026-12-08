@@ -2,7 +2,9 @@
 
 "Who said what" on 100 multilingual Indian YouTube segments (≈736 minutes, up to 8 speakers per clip, heavy code-switching and overlapping speech). The pipeline benchmarks three open-source diarizers and four ASR systems, then builds an improved pipeline whose every choice is tuned on a dev split and frozen before scoring on a held-out test split.
 
-Take-home assignment for Sarvam AI · Shreyansh Tripathi
+Take-home assignment for Sarvam AI · Nov 2026 · Shreyansh Tripathi
+
+**Status.** The pipeline, the metric code and the ground-truth audit are complete and were run on the provided labels (outputs are in the notebook; the full write-up is in [`docs/writeup.md`](docs/writeup.md)). The GPU benchmark of the diarizers and ASR systems was **not completed**, so this repository contains no system DER / cpWER results.
 
 ## Pipeline
 
@@ -35,14 +37,18 @@ Take-home assignment for Sarvam AI · Shreyansh Tripathi
 
 Before benchmarking, the reference labels are checked:
 - **Time alignment**: cross-correlate the reference speech mask with Silero-VAD over ±3 s lags.
+- **Time alignment result**: the best lag is 0.3 s or more in 66 of 99 clips (median 0.8 s), so the reference timestamps are often shifted against the audio, which costs every system DER at collar 0.
 - **Label defects**: 84 clips have turns past the clip end (up to 6.4 s) and 136 turns overlap themselves; scoring clips these to the UEM and merges same-speaker overlaps.
 - **Label-noise floor**: a 5-clip hand-relabelled subset (Audacity) measures DER of reference vs. human.
-- **Scorer self-tests**: perfect output scores ~0 (normaliser floor cpWER ≈ 0.10%), cpWER matches `meeteval` exactly, and WDER / DER are permutation-invariant.
+- **Scorer self-tests** (all passed): perfect output scores ~0 (normaliser floor cpWER 0.10% native, 0.86% gloss), cpWER matches `meeteval` exactly, and WDER / DER are permutation-invariant.
+
+Dataset audit: 100 clips from 99 videos, 736.5 min of audio, 690.3 min of speech, 10 languages, 2–8 speakers per clip, overlap 7.6% of speech, 20% of turns shorter than 0.5 s, and 10.2% of words written as code-mixed `native(gloss)` tokens.
 
 ## Files
 
 ```
-sarvam_diarization_asr.ipynb   end-to-end Colab notebook (37 cells, resumable)
+sarvam_diarization_asr.ipynb   end-to-end Colab notebook (37 cells, resumable; audit cells run, with outputs)
+docs/writeup.md                approach, data audit, evaluation protocol and Indic observations
 diarlib.py                     ground-truth parsing, segment ops, Indic text normalisation, DER/JER/cpWER/WDER
 pipeline.py                    model wrappers, per-clip caching, experiment runners
 extract_audio.py               sample-accurate 16 kHz clip extraction with yt-dlp + ffmpeg
@@ -60,7 +66,7 @@ requirements.txt               packages for local use (the notebook pins its own
 
 Approximate T4 time for the full benchmark: diarizers ~65 min, Whisper large-v3 75–120 min per pass, IndicConformer 10–20 min per pass; Saaras v4 REST is rate-limited to 55 requests/min.
 
-**Not included:** the labelled segment file (`youtube_segments.csv`) was provided by Sarvam and is not redistributed here, and the audio is not re-hosted. Benchmark tables were produced on Colab and are not part of this repo.
+**Not included:** the labelled segment file (`youtube_segments.csv`) was provided by Sarvam and is not redistributed here, and the audio is not re-hosted. The GPU benchmark was not completed, so there are no system results.
 
 ## References
 
